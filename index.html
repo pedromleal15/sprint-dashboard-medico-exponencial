@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sprint Review · Médico Exponencial · Fev 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #080d1a;
+      --bg-secondary: #0d1628;
+      --bg-card: #0f1a2e;
+      --bg-card-hover: #132035;
+      --border-subtle: rgba(255,255,255,0.06);
+      --border-glow-blue: rgba(0, 180, 255, 0.3);
+      --border-glow-green: rgba(0, 230, 150, 0.3);
+      --border-glow-purple: rgba(160, 100, 255, 0.3);
+      --border-glow-amber: rgba(255, 180, 0, 0.3);
+      --border-glow-red: rgba(255, 80, 80, 0.3);
+      --text-primary: #e8f0ff;
+      --text-secondary: #7a90b8;
+      --text-muted: #4a5a7a;
+      --cyan: #00d4ff;
+      --green: #00e696;
+      --purple: #a060ff;
+      --amber: #ffb800;
+      --red: #ff4d4d;
+      --pink: #ff5acd;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0, 180, 255, 0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -150px;
+      right: -150px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(160, 100, 255, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 40px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 60px;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--cyan);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.85); }
+    }
+    .brand-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .badge-blue { background: rgba(0,212,255,0.1); color: var(--cyan); border: 1px solid rgba(0,212,255,0.2); }
+    .badge-green { background: rgba(0,230,150,0.1); color: var(--green); border: 1px solid rgba(0,230,150,0.2); }
+    .badge-amber { background: rgba(255,184,0,0.1); color: var(--amber); border: 1px solid rgba(255,184,0,0.2); }
+    .badge-red { background: rgba(255,77,77,0.1); color: var(--red); border: 1px solid rgba(255,77,77,0.2); }
+    .badge-purple { background: rgba(160,96,255,0.1); color: var(--purple); border: 1px solid rgba(160,96,255,0.2); }
+    .header-sprint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .section {
+      margin-bottom: 72px;
+    }
+    .section-header {
+      margin-bottom: 36px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+    .section-title .highlight { color: var(--cyan); }
+    .section-rule {
+      width: 40px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), transparent);
+      border-radius: 2px;
+      margin-top: 14px;
+    }
+
+    .card-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .card-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .card-grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: 16px 16px 0 0;
+    }
+    .metric-card.border-blue::before { background: linear-gradient(90deg, var(--cyan), transparent); }
+    .metric-card.border-green::before { background: linear-gradient(90deg, var(--green), transparent); }
+    .metric-card.border-purple::before { background: linear-gradient(90deg, var(--purple), transparent); }
+    .metric-card.border-amber::before { background: linear-gradient(90deg, var(--amber), transparent); }
+    .metric-card.border-red::before { background: linear-gradient(90deg, var(--red), transparent); }
+
+    .metric-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+    .metric-card.border-blue:hover { border-color: var(--border-glow-blue); }
+    .metric-card.border-green:hover { border-color: var(--border-glow-green); }
+    .metric-card.border-purple:hover { border-color: var(--border-glow-purple); }
+    .metric-card.border-amber:hover { border-color: var(--border-glow-amber); }
+    .metric-card.border-red:hover { border-color: var(--border-glow-red); }
+
+    .card-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+    .icon-blue { background: rgba(0,212,255,0.12); }
+    .icon-green { background: rgba(0,230,150,0.12); }
+    .icon-purple { background: rgba(160,96,255,0.12); }
+    .icon-amber { background: rgba(255,184,0,0.12); }
+    .icon-red { background: rgba(255,77,77,0.12); }
+    .icon-pink { background: rgba(255,90,205,0.12); }
+
+    .card-category {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tag {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .tag-green { background: rgba(0,230,150,0.12); color: var(--green); border: 1px solid rgba(0,230,150,0.2); }
+    .tag-red   { background: rgba(255,77,77,0.12);  color: var(--red);   border: 1px solid rgba(255,77,77,0.2); }
+    .tag-amber { background: rgba(255,184,0,0.12);  color: var(--amber); border: 1px solid rgba(255,184,0,0.2); }
+    .tag-blue  { background: rgba(0,212,255,0.12);  color: var(--cyan);  border: 1px solid rgba(0,212,255,0.2); }
+    .tag-purple{ background: rgba(160,96,255,0.12); color: var(--purple);border: 1px solid rgba(160,96,255,0.2); }
+
+    .section-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .section-tab {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .tab-green { background: rgba(0,230,150,0.08); color: var(--green); border: 1px solid rgba(0,230,150,0.2); }
+    .tab-amber { background: rgba(255,184,0,0.08); color: var(--amber); border: 1px solid rgba(255,184,0,0.2); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .north-star-section {
+      margin-bottom: 72px;
+    }
+    .ns-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .ns-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .ns-title {
+      font-size: 44px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .ns-card-main {
+      background: linear-gradient(135deg, rgba(255,184,0,0.06), rgba(0,212,255,0.04));
+      border: 1px solid rgba(255,184,0,0.25);
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .ns-card-main::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    }
+    .ns-star { font-size: 36px; margin-bottom: 14px; display: block; }
+    .ns-metric-name {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+    .ns-metric-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .ns-impacts-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .ns-impacts {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .ns-impact-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .ns-impact-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0,230,150,0.3);
+    }
+    .ns-demand-id {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .ns-pct {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+    .ns-pct-arrow { color: var(--green); font-size: 20px; }
+    .ns-demand-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+    .ns-combined {
+      background: rgba(0,230,150,0.05);
+      border: 1px solid rgba(0,230,150,0.2);
+      border-radius: 14px;
+      padding: 22px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ns-combined-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .ns-combined-value {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--green);
+      letter-spacing: -0.02em;
+    }
+
+    .chart-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 24px;
+    }
+    .chart-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      letter-spacing: 0.04em;
+    }
+    canvas { max-height: 260px; }
+
+    .sprint-facts {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .legend-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 32px 0 0;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .footer span { color: var(--text-secondary); }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 40px;
+      width: fit-content;
+    }
+    .nav-tab {
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-muted);
+      border: none;
+      background: transparent;
+    }
+    .nav-tab.active {
+      background: rgba(0,212,255,0.1);
+      color: var(--cyan);
+      border: 1px solid rgba(0,212,255,0.2);
+    }
+    .nav-tab:hover:not(.active) {
+      color: var(--text-secondary);
+      background: rgba(255,255,255,0.03);
+    }
+
+    @media (max-width: 900px) {
+      .card-grid-3 { grid-template-columns: 1fr 1fr; }
+      .ns-impacts { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .card-grid-3, .card-grid-2, .two-col { grid-template-columns: 1fr; }
+      .ns-impacts { grid-template-columns: 1fr 1fr; }
+      .section-title { font-size: 30px; }
+      .ns-title { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="header-brand">
+      <div class="brand-dot"></div>
+      <span class="brand-name">Médico Exponencial</span>
+    </div>
+    <div class="header-meta">
+      <span class="badge badge-blue">Sprint Review</span>
+      <span class="badge badge-amber">Fev 2026</span>
+      <span class="header-sprint">EMS Farmacêutica</span>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="scrollTo('receita')">💰 Receita &amp; Monetização</button>
+    <button class="nav-tab" onclick="scrollTo('produto')">📊 Produto &amp; Engajamento</button>
+    <button class="nav-tab" onclick="scrollTo('delivery')">⚙️ Delivery &amp; Engineering</button>
+    <button class="nav-tab" onclick="scrollTo('northstar')">⭐ North Star</button>
+  </div>
+
+  <div class="section" id="receita">
+    <div class="section-header">
+      <div class="section-label">Impacto Estimado por Demanda</div>
+      <div class="section-title"><span class="highlight">Receita</span> &amp; Monetização</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="card-grid card-grid-3">
+      <div class="metric-card border-blue">
+        <div class="card-icon icon-blue">📈</div>
+        <div class="card-category">Revenue</div>
+        <div class="card-title">MRR / ARR</div>
+        <div class="card-subtitle">Receita recorrente mensal e anual</div>
+        <div class="tags">
+          <span class="tag tag-green">MEDX-74 ↑8%</span>
+          <span class="tag tag-green">MEDX-46 ↑12%</span>
+          <span class="tag tag-green">MEDX-75 ↑5%</span>
+        </div>
+      </div>
+
+      <div class="metric-card border-green">
+        <div class="card-icon icon-green">💎</div>
+        <div class="card-category">Lifetime Value</div>
+        <div class="card-title">LTV</div>
+        <div class="card-subtitle">Valor do tempo de vida do cliente</div>
+        <div class="tags">
+          <span class="tag tag-green">MEDX-49 ↑15%</span>
+          <span class="tag tag-green">MEDX-46 ↑18%</span>
+          <span class="tag tag-green">MEDX-74 ↑10%</span>
+        </div>
+      </div>
+
+      <div class="metric-card border-purple">
+        <div class="card-icon icon-purple">🎯</div>
+        <div class="card-category">Acquisition</div>
+        <div class="card-title">CAC</div>
+        <div class="card-subtitle">Custo de aquisição de cliente</div>
+        <div class="tags">
+          <span class="tag tag-red">MEDX-74 ↓12%</span>
+          <span class="tag tag-red">MEDX-75 ↓8%</span>
+          <span class="tag tag-red">MEDX-76 ↓5%</span>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>↓ em CAC = positivo (custo reduz)</div>
+        </div>
+      </div>
+
+      <div class="metric-card border-green">
+        <div class="card-icon icon-green">⚡</div>
+        <div class="card-category">Efficiency</div>
+        <div class="card-title">LTV:CAC Ratio</div>
+        <div class="card-subtitle">Eficiência de aquisição vs. retorno</div>
+        <div class="tags">
+          <span class="tag tag-green">MEDX-74 ↑20%</span>
+          <span class="tag tag-green">MEDX-49 ↑10%</span>
+          <span class="tag tag-green">MEDX-46 ↑15%</span>
+        </div>
+      </div>
+
+      <div class="metric-card border-amber">
+        <div class="card-icon icon-amber">📊</div>
+        <div class="card-category">Profitability</div>
+        <div class="card-title">Margem por Produto/Feature</div>
+        <div class="card-subtitle">Rentabilidade por linha de produto</div>
+        <div class="tags">
+          <span class="tag tag-green">MEDX-46 ↑20%</span>
+          <span class="tag tag-green">MEDX-49 ↑8%</span>
+          <span class="tag tag-amber">MEDX-76 ~3%</span>
+        </div>
+      </div>
+
+      <div class="metric-card border-blue">
+        <div class="card-icon icon-blue">🔄</div>
+        <div class="card-category">Retention Revenue</div>
+        <div class="card-title">NRR — Net Revenue Retention</div>
+        <div class="card-subtitle">Retenção líquida de receita (expansão – churn)</div>
+        <div class="tags">
+          <span class="tag tag-green">MEDX-49 ↑12%</span>
+          <span class="tag tag-green">MEDX-74 ↑8%</span>
+          <span class="tag tag-green">MEDX-46 ↑10%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-wrapper">
+      <div class="chart-title">Impacto por demanda — Métricas de Receita (%)</div>
+      <canvas id="chartReceita"></canvas>
+    </div>
+
+    <div class="legend" style="margin-top: 16px;">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Impacto positivo</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Impacto marginal</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>↓ em CAC = positivo</div>
+    </div>
+  </div>
+
+  <div class="section" id="produto">
+    <div class="section-header">
+      <div class="section-label">Impacto Estimado por Demanda</div>
+      <div class="section-title"><span class="highlight">Produto</span> &amp; Engajamento</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="section-tabs">
+      <div class="section-tab tab-green">⬝ Engagement</div>
+      <div class="section-tab tab-amber">⚠ Churn &amp; Satisfaction</div>
+    </div>
+
+    <div class="two-col">
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="metric-card border-blue">
+          <div class="card-icon icon-blue">📱</div>
+          <div class="card-category">Stickiness</div>
+          <div class="card-title">DAU/MAU Ratio</div>
+          <div class="card-subtitle">Proporção diários vs. mensais</div>
+          <div class="tags">
+            <span class="tag tag-green">MEDX-49 ↑18%</span>
+            <span class="tag tag-green">MEDX-74 ↑12%</span>
+            <span class="tag tag-green">MEDX-75 ↑10%</span>
+          </div>
+        </div>
+
+        <div class="metric-card border-green">
+          <div class="card-icon icon-green">🚀</div>
+          <div class="card-category">Adoption</div>
+          <div class="card-title">Feature Adoption Rate</div>
+          <div class="card-subtitle">% de usuários adotando features-chave</div>
+          <div class="tags">
+            <span class="tag tag-green">MEDX-46 ↑35%</span>
+            <span class="tag tag-green">MEDX-49 ↑22%</span>
+            <span class="tag tag-green">MEDX-74 ↑15%</span>
+          </div>
+        </div>
+
+        <div class="metric-card border-red">
+          <div class="card-icon icon-red">⏱</div>
+          <div class="card-category">Activation</div>
+          <div class="card-title">Time-to-Value</div>
+          <div class="card-subtitle">Tempo até perceber valor</div>
+          <div class="tags">
+            <span class="tag tag-red">MEDX-74 ↓30%</span>
+            <span class="tag tag-red">MEDX-75 ↓25%</span>
+            <span class="tag tag-red">MEDX-76 ↓15%</span>
+          </div>
+        </div>
+
+        <div class="metric-card border-purple">
+          <div class="card-icon icon-purple">📅</div>
+          <div class="card-category">Retention</div>
+          <div class="card-title">Cohort Retention (D1, D7, D30)</div>
+          <div class="card-subtitle">Retenção por coorte temporal</div>
+          <div class="tags">
+            <span class="tag tag-green">MEDX-49 D7 ↑20%</span>
+            <span class="tag tag-green">MEDX-46 D30 ↑15%</span>
+            <span class="tag tag-green">MEDX-74 D1 ↑18%</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="metric-card border-red">
+          <div class="card-icon icon-red">📉</div>
+          <div class="card-category">Attrition</div>
+          <div class="card-title">Churn Rate por Segmento</div>
+          <div class="card-subtitle">Perda de clientes segmentada</div>
+          <div class="tags">
+            <span class="tag tag-red">MEDX-49 ↓15%</span>
+            <span class="tag tag-red">MEDX-74 ↓10%</span>
+            <span class="tag tag-red">MEDX-46 ↓12%</span>
+          </div>
+        </div>
+
+        <div class="metric-card border-blue">
+          <div class="card-icon icon-blue">🎙</div>
+          <div class="card-category">Satisfaction</div>
+          <div class="card-title">NPS / CSAT</div>
+          <div class="card-subtitle">Satisfação direta do médico</div>
+          <div class="tags">
+            <span class="tag tag-green">MEDX-75 ↑20%</span>
+            <span class="tag tag-green">MEDX-76 ↑12%</span>
+            <span class="tag tag-green">MEDX-74 ↑15%</span>
+          </div>
+        </div>
+
+        <div class="metric-card border-amber">
+          <div class="card-icon icon-amber">🎫</div>
+          <div class="card-category">Quality Proxy</div>
+          <div class="card-title">Support Ticket Volume</div>
+          <div class="card-subtitle">Volume de chamados (proxy de qualidade)</div>
+          <div class="tags">
+            <span class="tag tag-red">MEDX-76 ↓20%</span>
+            <span class="tag tag-red">MEDX-75 ↓15%</span>
+            <span class="tag tag-amber">MEDX-74 ↓5%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-wrapper">
+      <div class="chart-title">Impacto por demanda — Métricas de Produto &amp; Engajamento (%)</div>
+      <canvas id="chartEngajamento"></canvas>
+    </div>
+  </div>
+
+  <div class="section" id="delivery">
+    <div class="section-header">
+      <div class="section-label">Impacto Estimado por Demanda</div>
+      <div class="section-title"><span class="highlight">Delivery</span> &amp; Engineering</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="card-grid card-grid-3">
+      <div class="metric-card border-red">
+        <div class="card-icon icon-red">🔀</div>
+        <div class="card-category">Speed</div>
+        <div class="card-title">Lead Time</div>
+        <div class="card-subtitle">Tempo de ideia até produção</div>
+        <div class="tags">
+          <span class="tag tag-red">MEDX-76 ↓40%</span>
+          <span class="tag tag-red">MEDX-49 ↓25%</span>
+          <span class="tag tag-amber">MEDX-74 ↓10%</span>
+        </div>
+      </div>
+
+      <div class="metric-card border-blue">
+        <div class="card-icon icon-blue">⚡</div>
+        <div class="card-category">Execution</div>
+        <div class="card-title">Cycle Time</div>
+        <div class="card-subtitle">Tempo de execução por entrega</div>
+        <div class="tags">
+          <span class="tag tag-red">MEDX-76 ↓35%</span>
+          <span class="tag tag-red">MEDX-49 ↓20%</span>
+          <span class="tag tag-amber">MEDX-75 ↓8%</span>
+        </div>
+      </div>
+
+      <div class="metric-card border-purple">
+        <div class="card-icon icon-purple">📦</div>
+        <div class="card-category">Output</div>
+        <div class="card-title">Throughput de Squads</div>
+        <div class="card-subtitle">Volume de entregas por time</div>
+        <div class="tags">
+          <span class="tag tag-green">Sprint +5 itens</span>
+          <span class="tag tag-green">8 SP entregues</span>
+          <span class="tag tag-blue">100% design</span>
+        </div>
+      </div>
+
+      <div class="metric-card border-green">
+        <div class="card-icon icon-green">🧪</div>
+        <div class="card-category">Outcome</div>
+        <div class="card-title">% Bets com Impacto Mensurável</div>
+        <div class="card-subtitle">Taxa de acerto das apostas de produto</div>
+        <div class="tags">
+          <span class="tag tag-green">MEDX-74 A/B test ✓</span>
+          <span class="tag tag-green">MEDX-46 KPI definido</span>
+          <span class="tag tag-green">MEDX-49 watch time</span>
+        </div>
+      </div>
+
+      <div class="metric-card border-red">
+        <div class="card-icon icon-red">🐛</div>
+        <div class="card-category">Reliability</div>
+        <div class="card-title">Taxa de Erro/Bug em Produção</div>
+        <div class="card-subtitle">Saúde técnica do produto</div>
+        <div class="tags">
+          <span class="tag tag-red">MEDX-76 bugs ↓18%</span>
+          <span class="tag tag-red">MEDX-75 responsiv. ↓12%</span>
+          <span class="tag tag-amber">4 em homologação</span>
+        </div>
+      </div>
+
+      <div class="metric-card border-amber">
+        <div class="card-icon icon-amber">📋</div>
+        <div class="card-category">Sprint Context</div>
+        <div class="card-title">Eficiência da Sprint</div>
+        <div class="card-subtitle">5 demandas · 8 SP · 100% design delivery</div>
+        <div class="sprint-facts">
+          <span class="tag tag-green">1 done ✓</span>
+          <span class="tag tag-amber">4 em homologação</span>
+          <span class="tag tag-blue">0 blocked</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-wrapper">
+      <div class="chart-title">Redução de Lead Time &amp; Cycle Time por demanda (%)</div>
+      <canvas id="chartDelivery"></canvas>
+    </div>
+  </div>
+
+  <div class="north-star-section" id="northstar">
+    <div class="ns-header">
+      <div class="ns-label">Métrica Síntese</div>
+      <div class="ns-title">North Star Metric</div>
+    </div>
+
+    <div class="ns-card-main">
+      <span class="ns-star">⭐</span>
+      <div class="ns-metric-name">Médicos Ativos Consumindo Conteúdo Semanalmente</div>
+      <div class="ns-metric-desc">Métrica síntese de valor entregue + capturado. Se cresce, o produto está saudável.</div>
+    </div>
+
+    <div class="ns-impacts-label">Impacto Estimado na North Star por Demanda</div>
+
+    <div class="ns-impacts">
+      <div class="ns-impact-card">
+        <div class="ns-demand-id">MEDX-74</div>
+        <div class="ns-pct"><span class="ns-pct-arrow">↑</span>18%</div>
+        <div class="ns-demand-desc">Home redesign + Teste A/B</div>
+      </div>
+      <div class="ns-impact-card">
+        <div class="ns-demand-id">MEDX-75</div>
+        <div class="ns-pct"><span class="ns-pct-arrow">↑</span>15%</div>
+        <div class="ns-demand-desc">Mobile First 68% tráfego</div>
+      </div>
+      <div class="ns-impact-card">
+        <div class="ns-demand-id">MEDX-76</div>
+        <div class="ns-pct"><span class="ns-pct-arrow">↑</span>8%</div>
+        <div class="ns-demand-desc">Melhorias UX iterativas</div>
+      </div>
+      <div class="ns-impact-card">
+        <div class="ns-demand-id">MEDX-46</div>
+        <div class="ns-pct"><span class="ns-pct-arrow">↑</span>25%</div>
+        <div class="ns-demand-desc">Endocrinologia + Food Noise</div>
+      </div>
+      <div class="ns-impact-card">
+        <div class="ns-demand-id">MEDX-49</div>
+        <div class="ns-pct"><span class="ns-pct-arrow">↑</span>20%</div>
+        <div class="ns-demand-desc">Autoplay vídeo watch time</div>
+      </div>
+    </div>
+
+    <div class="ns-combined">
+      <span class="ns-combined-label">Impacto combinado estimado na North Star:</span>
+      <span class="ns-combined-value">+35–45%</span>
+    </div>
+
+    <div class="chart-wrapper" style="margin-top: 24px;">
+      <div class="chart-title">Contribuição estimada de cada demanda para a North Star Metric</div>
+      <canvas id="chartNorthStar"></canvas>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Médico Exponencial</span> · <span>EMS Farmacêutica</span> · <span>Sprint Review Fev 2026</span>
+  </div>
+
+</div>
+
+<script>
+  function scrollTo(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    event.target.classList.add('active');
+    document.querySelectorAll('.nav-tab').forEach(t => { if(t !== event.target) t.classList.remove('active'); });
+  }
+
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.color = '#7a90b8';
+
+  const gridColor = 'rgba(255,255,255,0.05)';
+  const axisStyle = {
+    grid: { color: gridColor, drawBorder: false },
+    ticks: { color: '#7a90b8', font: { size: 11 } },
+    border: { dash: [4, 4] }
+  };
+
+  new Chart(document.getElementById('chartReceita'), {
+    type: 'bar',
+    data: {
+      labels: ['MRR/ARR', 'LTV', 'CAC', 'LTV:CAC', 'Margem', 'NRR'],
+      datasets: [
+        { label: 'MEDX-74', data: [8, 10, 12, 20, 0, 8], backgroundColor: 'rgba(0,212,255,0.55)', borderColor: 'rgba(0,212,255,0.9)', borderWidth: 1, borderRadius: 4 },
+        { label: 'MEDX-46', data: [12, 18, 0, 15, 20, 10], backgroundColor: 'rgba(0,230,150,0.55)', borderColor: 'rgba(0,230,150,0.9)', borderWidth: 1, borderRadius: 4 },
+        { label: 'MEDX-49', data: [0, 15, 0, 10, 8, 12], backgroundColor: 'rgba(160,96,255,0.55)', borderColor: 'rgba(160,96,255,0.9)', borderWidth: 1, borderRadius: 4 },
+        { label: 'MEDX-75', data: [5, 0, 8, 0, 0, 0], backgroundColor: 'rgba(255,184,0,0.55)', borderColor: 'rgba(255,184,0,0.9)', borderWidth: 1, borderRadius: 4 },
+        { label: 'MEDX-76', data: [0, 0, 5, 0, 3, 0], backgroundColor: 'rgba(255,77,77,0.55)', borderColor: 'rgba(255,77,77,0.9)', borderWidth: 1, borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { boxWidth: 12, padding: 16, color: '#7a90b8' } }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}%` } } },
+      scales: { x: axisStyle, y: { ...axisStyle, beginAtZero: true, ticks: { ...axisStyle.ticks, callback: v => v + '%' } } }
+    }
+  });
+
+  new Chart(document.getElementById('chartEngajamento'), {
+    type: 'radar',
+    data: {
+      labels: ['DAU/MAU', 'Feature Adoption', 'Time-to-Value', 'Cohort Retention', 'Churn Rate', 'NPS/CSAT', 'Support Tickets'],
+      datasets: [
+        { label: 'MEDX-74', data: [12, 15, 30, 18, 10, 15, 5], backgroundColor: 'rgba(0,212,255,0.12)', borderColor: 'rgba(0,212,255,0.8)', pointBackgroundColor: 'rgba(0,212,255,1)', borderWidth: 2, pointRadius: 4 },
+        { label: 'MEDX-46', data: [0, 35, 0, 15, 12, 0, 0], backgroundColor: 'rgba(0,230,150,0.12)', borderColor: 'rgba(0,230,150,0.8)', pointBackgroundColor: 'rgba(0,230,150,1)', borderWidth: 2, pointRadius: 4 },
+        { label: 'MEDX-49', data: [18, 22, 0, 20, 15, 0, 0], backgroundColor: 'rgba(160,96,255,0.12)', borderColor: 'rgba(160,96,255,0.8)', pointBackgroundColor: 'rgba(160,96,255,1)', borderWidth: 2, pointRadius: 4 },
+        { label: 'MEDX-75', data: [10, 0, 25, 0, 0, 20, 15], backgroundColor: 'rgba(255,184,0,0.12)', borderColor: 'rgba(255,184,0,0.8)', pointBackgroundColor: 'rgba(255,184,0,1)', borderWidth: 2, pointRadius: 4 },
+        { label: 'MEDX-76', data: [0, 0, 15, 0, 0, 12, 20], backgroundColor: 'rgba(255,77,77,0.12)', borderColor: 'rgba(255,77,77,0.8)', pointBackgroundColor: 'rgba(255,77,77,1)', borderWidth: 2, pointRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { boxWidth: 12, padding: 16, color: '#7a90b8' } } },
+      scales: { r: { angleLines: { color: 'rgba(255,255,255,0.06)' }, grid: { color: 'rgba(255,255,255,0.06)' }, pointLabels: { color: '#7a90b8', font: { size: 11 } }, ticks: { color: '#7a90b8', backdropColor: 'transparent', font: { size: 10 } } } }
+    }
+  });
+
+  new Chart(document.getElementById('chartDelivery'), {
+    type: 'bar',
+    data: {
+      labels: ['MEDX-74', 'MEDX-75', 'MEDX-76', 'MEDX-49'],
+      datasets: [
+        { label: 'Lead Time (redu%)', data: [10, 0, 40, 25], backgroundColor: 'rgba(0,212,255,0.55)', borderColor: 'rgba(0,212,255,0.9)', borderWidth: 1, borderRadius: 4 },
+        { label: 'Cycle Time (redu%)', data: [0, 8, 35, 20], backgroundColor: 'rgba(0,230,150,0.55)', borderColor: 'rgba(0,230,150,0.9)', borderWidth: 1, borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { boxWidth: 12, padding: 16, color: '#7a90b8' } } },
+      scales: { x: axisStyle, y: { ...axisStyle, beginAtZero: true, ticks: { ...axisStyle.ticks, callback: v => v + '%' } } }
+    }
+  });
+
+  new Chart(document.getElementById('chartNorthStar'), {
+    type: 'doughnut',
+    data: {
+      labels: ['MEDX-46 (+25%)', 'MEDX-49 (+20%)', 'MEDX-74 (+18%)', 'MEDX-75 (+15%)', 'MEDX-76 (+8%)'],
+      datasets: [{
+        data: [25, 20, 18, 15, 8],
+        backgroundColor: ['rgba(0,230,150,0.75)', 'rgba(160,96,255,0.75)', 'rgba(0,212,255,0.75)', 'rgba(255,184,0,0.75)', 'rgba(255,77,77,0.75)'],
+        borderColor: ['rgba(0,230,150,1)', 'rgba(160,96,255,1)', 'rgba(0,212,255,1)', 'rgba(255,184,0,1)', 'rgba(255,77,77,1)'],
+        borderWidth: 2,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '62%',
+      plugins: {
+        legend: { position: 'right', labels: { boxWidth: 14, padding: 18, color: '#7a90b8', font: { size: 13 } } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
